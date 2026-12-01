@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cotizador de Fotolibros | Mayoristas</title>
+<style>
+:root{--wine:#875568;--wine2:#a97988;--ink:#33252b;--muted:#75666d;--cream:#fbf7f5;--line:#e8d9df;--soft:#f4e9ed}
+*{box-sizing:border-box}body{margin:0;background:#f5eff1;color:var(--ink);font:16px/1.45 Arial,sans-serif}
+.wrap{max-width:1060px;margin:28px auto;padding:0 16px}.hero{background:linear-gradient(120deg,#714456,#a97988);color:white;border-radius:22px;padding:30px 32px;margin-bottom:18px}
+.hero small{letter-spacing:2px;text-transform:uppercase;opacity:.85}.hero h1{font: bold 32px Georgia,serif;margin:8px 0}.hero p{margin:0;opacity:.92}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 5px 20px #4c24300a}
+h2{font: bold 21px Georgia,serif;margin:0 0 18px;color:var(--wine)}label{display:block;font-size:14px;font-weight:bold;margin:14px 0 6px}
+select,input{width:100%;padding:12px 13px;border:1px solid #d9c8cf;border-radius:10px;background:white;color:var(--ink);font-size:15px}
+.note{font-size:12px;color:var(--muted);margin-top:6px}.result-head{background:var(--wine);color:white;border-radius:12px 12px 0 0;padding:14px 16px;font: bold 20px Georgia,serif}
+table{border-collapse:collapse;width:100%}.breakdown td{padding:11px 9px;border-bottom:1px solid var(--line)}.breakdown td:last-child{text-align:right;font-weight:bold;white-space:nowrap}
+.total{background:var(--soft);font-weight:bold}.big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+.metric{background:#f7eef1;border:1px solid var(--line);border-radius:13px;padding:14px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font: bold 24px Georgia,serif;color:var(--wine)}
+button{border:0;border-radius:11px;background:var(--wine);color:white;padding:13px 17px;font-weight:bold;font-size:15px;cursor:pointer}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.secondary{background:#eee4e8;color:var(--wine)}
+footer{color:var(--muted);font-size:12px;text-align:center;margin:18px 0}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.hero{padding:24px}.hero h1{font-size:27px}}
+@media print{body{background:white}.wrap{margin:0 auto}.hero{print-color-adjust:exact;-webkit-print-color-adjust:exact}.panel{box-shadow:none;break-inside:avoid}button{display:none}}
+</style></head>
+<body><main class="wrap">
+<header class="hero"><small>Tarifario y herramienta para profesionales</small><h1>Cotizador de Fotolibros</h1><p>Configura tu álbum y consulta el costo profesional y el precio sugerido al público.</p></header>
+<div class="grid">
+<section class="panel"><h2>Configura tu fotolibro</h2>
+<label for="size">Tamaño del álbum</label><select id="size"></select>
+<label for="pages">Cantidad de páginas interiores</label><input id="pages" type="number" min="2" step="2" value="20">
+<div class="note">El precio se calcula por doble página (pliego). Ingresa un número par de páginas.</div>
+<label for="cover">Tipo de tapa</label><select id="cover"><option value="solo">Solo foto</option><option value="foto">Foto / cuerina</option></select>
+<label for="layout">Diagramación</label><select id="layout"><option value="0">Sin diagramación — $0,00</option><option value="5">Diagramación sencilla — $5,00</option><option value="8">Diagramación compleja — $8,00</option></select>
+<div class="note">La tapa y la diagramación se cobran una sola vez por álbum.</div>
+</section>
+<section class="panel"><h2>Resumen de cotización</h2>
+<div class="result-head">Tu cotización</div>
+<table class="breakdown">
+<tr><td id="spreadLabel">Dobles páginas</td><td id="spreadCost">$0,00</td></tr>
+<tr><td id="coverLabel">Tapa</td><td id="coverCost">$0,00</td></tr>
+<tr><td id="layoutLabel">Diagramación</td><td id="layoutCost">$0,00</td></tr>
+<tr class="total"><td>Total profesional / mayorista</td><td id="wholesaleTotal">$0,00</td></tr>
+<tr class="total"><td>Total sugerido al público</td><td id="publicTotal">$0,00</td></tr>
+</table>
+<div class="big">
+<div class="metric"><span>Diferencia estimada</span><strong id="profit">$0,00</strong></div>
+<div class="metric"><span>Diferencia sobre costo profesional</span><strong id="margin">0%</strong></div>
+</div>
+<p class="note" id="warning">Los adicionales de tapa y diagramación se suman por igual a ambos totales porque el tarifario recibido contiene un solo precio para cada adicional.</p>
+<div class="actions"><button onclick="window.print()">Imprimir / Guardar PDF</button><button class="secondary" onclick="resetForm()">Restablecer</button></div>
+</section></div>
+<footer>Precios en USD. Cotización referencial basada en el tarifario proporcionado. Confirma disponibilidad y condiciones antes de aceptar un pedido.</footer>
+</main>
+<script>
+const products = [{"size": "15 × 21 cm", "wholesale": 1.25, "public": 2.1, "solo": 5.5, "foto": 10.0}, {"size": "21 × 15 cm", "wholesale": 1.75, "public": 2.6, "solo": 7.0, "foto": 11.0}, {"size": "20 × 20 cm", "wholesale": 1.95, "public": 2.7, "solo": 14.5, "foto": 11.0}, {"size": "20 × 30 cm", "wholesale": 2.2, "public": 3.1, "solo": 18.5, "foto": 12.0}, {"size": "25 × 25 cm", "wholesale": 2.05, "public": 2.9, "solo": 18.0, "foto": 12.0}, {"size": "30 × 30 cm", "wholesale": 3.2, "public": 4.6, "solo": 20.0, "foto": 14.0}];
+const sizeEl=document.getElementById('size');
+products.forEach((p,i)=>{let o=document.createElement('option');o.value=i;o.textContent=p.size;sizeEl.appendChild(o)});
+const money=n=>new Intl.NumberFormat('es-EC',{style:'currency',currency:'USD'}).format(n);
+function calculate(){
+ const p=products[+sizeEl.value], pages=Number(document.getElementById('pages').value);
+ const layout=Number(document.getElementById('layout').value), coverType=document.getElementById('cover').value;
+ const valid=Number.isInteger(pages)&&pages>=2&&pages%2===0;
+ const spreads=valid?pages/2:0, cover=coverType==='solo'?p.solo:p.foto;
+ const prof=spreads*p.wholesale+cover+layout, pub=spreads*p.public+cover+layout;
+ document.getElementById('spreadLabel').textContent=valid?`${spreads} dobles páginas (${pages} páginas × tarifa por doble página)`:'Ingresa páginas pares (mínimo 2)';
+ document.getElementById('spreadCost').textContent=valid?money(spreads*p.wholesale):'—';
+ document.getElementById('coverLabel').textContent='Tapa '+(coverType==='solo'?'solo foto':'foto / cuerina');
+ document.getElementById('coverCost').textContent=money(cover);
+ document.getElementById('layoutLabel').textContent=document.getElementById('layout').selectedOptions[0].text.split(' — ')[0];
+ document.getElementById('layoutCost').textContent=money(layout);
+ document.getElementById('wholesaleTotal').textContent=valid?money(prof):'—';
+ document.getElementById('publicTotal').textContent=valid?money(pub):'—';
+ document.getElementById('profit').textContent=valid?money(pub-prof):'—';
+ document.getElementById('margin').textContent=valid?(prof>0?((pub-prof)/prof*100).toFixed(1)+'%':'—'):'—';
+}
+function resetForm(){document.getElementById('size').selectedIndex=0;document.getElementById('pages').value=20;document.getElementById('cover').value='solo';document.getElementById('layout').value='0';calculate()}
+['size','pages','cover','layout'].forEach(id=>document.getElementById(id).addEventListener('input',calculate));
+calculate();
+</script></body></html>
